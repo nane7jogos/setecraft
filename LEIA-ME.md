@@ -9,7 +9,7 @@ Endereço: https://nane7jogos.github.io/setecraft/
 | Arquivo | Para que serve |
 |---|---|
 | index.html | O jogo inteiro |
-| manifest.webmanifest | Nome, ícone e tela cheia quando instalado no celular |
+| manifest.json | Nome, ícone e tela cheia quando instalado no celular |
 | sw.js | Faz o jogo abrir rápido e funcionar sem internet |
 | icon-192.png, icon-512.png, icon-maskable-512.png, apple-touch-icon.png | Ícones do app |
 | privacidade.html | Política de privacidade (necessária para a Play Store) |
