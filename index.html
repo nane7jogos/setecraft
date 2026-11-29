@@ -362,28 +362,39 @@ function genPark(sd){
   const pool=(ax,bx,az,bz,depth)=>{for(let z=az;z<=bz;z++)for(let x=ax;x<=bx;x++){const edge=x===ax||x===bx||z===az||z===bz;
     for(let y=hp-depth-1;y<hp;y++)setB(x,y,z,edge||y===hp-depth-1?TILEB:WATER)}};
   pool(cx-14,cx+3,cz-6,cz+12,3);pool(cx+6,cx+13,cz+4,cz+12,1);
+  // rio lento (canal em volta de uma ilhota)
+  for(let z=cz-17;z<=cz-8;z++)for(let x=cx-17;x<=cx+4;x++){if(x>=cx-13&&x<=cx+1&&z>=cz-14&&z<=cz-11)continue;setB(x,hp-1,z,WATER);setB(x,hp-2,z,TILEB)}
+  // plataforma de salto na piscina funda
+  for(const[z,k]of[[17,0],[16,1],[15,2]])for(let y=hp;y<=hp+k;y++)setB(cx-11,y,cz+z,COBBLE);
+  for(let z=cz+10;z<=cz+14;z++)setB(cx-11,hp+2,z,PLANK);
+  for(let y=hp;y<hp+4;y++)setB(cx-17,y,cz+12,COBBLE);
   // torre do toboágua com escada
   for(let z=cz-15;z<=cz-11;z++)for(let x=cx+9;x<=cx+13;x++)setB(x,hp+9,z,PLANK);
   for(const[x,z]of[[cx+9,cz-15],[cx+13,cz-15],[cx+9,cz-11],[cx+13,cz-11]])for(let y=hp;y<hp+9;y++)setB(x,y,z,COBBLE);
   for(let k=0;k<10;k++){const z=cz-2-k;for(let y=hp;y<=hp+k;y++)setB(cx+14,y,z,k===9||y===hp+k?PLANK:COBBLE)}
   // brinquedos
-  const ride=(id,sx,sz,pts,dur,col,nm)=>{setObject(idx(sx,hp+10,sz),RIDE,true);return{id,base:idx(sx,hp+10,sz),nm,dur,col,curve:new THREE.CatmullRomCurve3(pts.map(([a,b,c])=>new THREE.Vector3(cx+a,hp+b,cz+c)))}};
+  const ride=(id,sx,sz,pts,dur,col,nm,o={})=>{const by=hp+(o.by===undefined?10:o.by);setObject(idx(sx,by,sz),RIDE,true);return Object.assign({id,base:idx(sx,by,sz),nm,dur,col,ease:1.18,yo:.55,curve:new THREE.CatmullRomCurve3(pts.map(([a,b,c])=>new THREE.Vector3(cx+a,hp+b,cz+c)),!!o.closed)},o)};
   const sp=[[10.5,10.7,-13.5],[8.6,10.2,-12.2]];for(let k=1;k<=26;k++){const a=-.4+k/26*Math.PI*4.5,y=9.6-k/26*7.4;sp.push([5+3.4*Math.cos(a),y,-12+3.4*Math.sin(a)])}
   sp.push([1,1.4,-6.5],[-2,.3,-2.5],[-5,-1.3,1.5]);
   const rides=[ride(0,cx+10,cz-13,sp,8,0xffc94d,'Toboágua Espiral'),
-    ride(1,cx+12,cz-13,[[12.5,10.7,-13.5],[12.3,10.4,-11.6],[10.5,7.5,-7.5],[7,3,-2.2],[3.5,.6,2.5],[-1,-.6,5.5],[-6,-1.3,8]],3.6,0xe23034,'Kamikaze')];
+    ride(1,cx+12,cz-13,[[12.5,10.7,-13.5],[12.3,10.4,-11.6],[10.5,7.5,-7.5],[7,3,-2.2],[3.5,.6,2.5],[-1,-.6,5.5],[-6,-1.3,8]],3.6,0xe23034,'Kamikaze'),
+    ride(2,cx+11,cz-11,[[11.5,10.7,-11],[11.5,10.3,-9.6],[15.5,8.4,-7],[12.5,6.6,-4],[16,4.8,-1],[13,3,2.5],[11,1.2,5.5],[9.5,.2,8.5]],6,0x2fb36b,'Tobogã Onda'),
+    ride(3,cx-15,cz-12,(()=>{const q=[];for(const[a,b]of[[-15,-12],[-15,-16],[-6,-16],[3,-16],[3,-12],[3,-9],[-6,-9],[-15,-9]])q.push([a+.5,.3,b+.5]);return q})(),26,0x47b3ff,'Rio Lento (boia)',{by:0,closed:true,ease:1,yo:.75,noTube:true,start:'Hora de relaxar na boia 🛟'}),
+    ride(4,cx+9,cz-11,[[9.5,12,-10.5],[3,9,-3],[-6,6.4,4],[-13,4.4,10],[-15.5,3.4,12.5]],5,0x333333,'Tirolesa',{ease:1,yo:1.9,cable:true,start:'Segura firme! 🧗',end:'Que vista! 🌊'})];
   for(const x of[cx-10,cx-6])setObject(idx(x,hp,cz-6),TRAMP,true);
   setObject(idx(cx-16,hp,cz+14),KIOSK,true);
-  for(const[x,z]of[[cx-16,cz-14],[cx-16,cz-9],[cx-16,cz+3],[cx-9,cz+15],[cx-3,cz+15],[cx+4,cz+15],[cx+16,cz+2],[cx+16,cz+9],[cx-2,cz-12],[cx+3,cz-15]])setObject(idx(x,hp,z),UMB,true);
+  for(const[x,z]of[[cx-16,cz+3],[cx-8,cz+15],[cx-3,cz+15],[cx+4,cz+15],[cx+16,cz+2],[cx+16,cz+9],[cx-6,cz-12],[cx-2,cz-13],[cx-16,cz-3],[cx+16,cz+16]])setObject(idx(x,hp,z),UMB,true);
+  for(const x of[cx+15,cx+17])setObject(idx(x,hp,cz-4),TRAMP,true);
   // loja filial do lado de fora
   shops.push({x:cx+7,y:hp,z:cz+24,i:5});setObject(idx(cx+7,hp,cz+24),SHOP,true);
   PARK={cx,cz,hp,x0,x1,z0,z1,gate:{x:cx,z:z1},rides,price:50,
-    signs:[['Parque Aquático MaGi','Pulseira: 50 moedas',cx+.5,hp+3.4,z1+.5],['Lanchonete','Sorvete, pizza e suco',cx-15.5,hp+3.6,cz+14.5]]};
+    jets:[[cx+7,cz+5],[cx+12,cz+5],[cx+7,cz+11],[cx+12,cz+11],[cx+9.5,cz+8]],
+    signs:[['Parque Aquático MaGi','Pulseira: 50 moedas',cx+.5,hp+3.4,z1+.5],['Rio Lento','Pegue a boia aqui',cx-14.5,hp+2.6,cz-11.5],['Tirolesa','Suba na torre',cx+9.5,hp+13.2,cz-10.5],['Salto','Pule na piscina funda!',cx-10.5,hp+5.6,cz+15.5],['Lanchonete','Sorvete, pizza e suco',cx-15.5,hp+3.6,cz+14.5]]};
 }
 /* ---------- ruas e pontes ---------- */
 const RING={mata:.62,flores:.6,pinheiros:.6,praia:.55,montanha:.78,parque:.94};
 const BRIDGES=[[0,1],[0,3],[0,4],[4,2],[1,2],[3,2]];
-let BUILT=null,ROADC=null,RAILS=null;
+let BUILT=null,ROADC=null,RAILS=null;const RY=SEA+2;
 function builtCol(x,z){if(BUILT)return BUILT.has(x+z*W);for(let y=SEA-2;y<H;y++){const t=vget(x,y,z);if(t===PLANK||t===COBBLE||t===FLOORB||t===TILEW||t===TILEB)return true}return false}
 function pave(pts,closed){
   const S=[];const segs=closed?pts.length:pts.length-1;
@@ -391,14 +402,8 @@ function pave(pts,closed){
     for(let j=0;j<(closed||k<segs-1?n:n+1);j++){const t=j/n;S.push({x:a[0]+(b[0]-a[0])*t,z:a[1]+(b[1]-a[1])*t,nx:-(b[1]-a[1])/Ln,nz:(b[0]-a[0])/Ln})}}
   const wet=(x,z)=>topY(x,z)<=SEA&&vget(x,SEA-1,z)===WATER;
   const n=S.length,ws=S.map(q=>wet(Math.floor(q.x),Math.floor(q.z)));
-  // altura do chão em terra; na água a ponte liga as duas pontas na mesma linha da rua
-  const h=S.map((q,i)=>ws[i]?null:Math.max(SEA+1,topY(Math.floor(q.x),Math.floor(q.z))));
-  for(let i=0;i<n;i++){if(h[i]!==null)continue;let a=i,b=i,da=0,db=0;
-    while(da<n&&h[(a-1+n)%n]===null&&(closed||a>0)){a=(a-1+n)%n;da++}const A=(closed||a>0)?h[(a-1+n)%n]:null;
-    while(db<n&&h[(b+1)%n]===null&&(closed||b<n-1)){b=(b+1)%n;db++}const B=(closed||b<n-1)?h[(b+1)%n]:null;
-    const va=A===null?(B===null?SEA+2:B):A,vb=B===null?va:B,len=da+db+2,t=(da+1)/len;h[i]=Math.max(SEA+1,va+(vb-va)*t)}
-  for(let it=0;it<8;it++){for(let i=1;i<n+(closed?n:0);i++){const a=h[(i-1)%n],k=i%n;h[k]=Math.max(Math.min(h[k],a+.22),a-.22)}
-    for(let i=n-2+(closed?n:0);i>=0;i--){const a=h[(i+1)%n],k=i%n;h[k]=Math.max(Math.min(h[k],a+.22),a-.22)}}
+  // rua e ponte sempre na mesma linha de blocos
+  const h=S.map(()=>RY);
   const lane=new Map(),rail=new Map();
   S.forEach((q,i)=>{const hh=Math.round(h[i]);for(const o of[-1.8,-1.2,-.6,0,.6,1.2,1.8]){const x=Math.floor(q.x+q.nx*o),z=Math.floor(q.z+q.nz*o),k=x+z*W,cur=lane.get(k);if(!cur||Math.abs(o)<cur[5])lane.set(k,[x,z,hh,o===0,i,Math.abs(o)])}
     for(const o of[-2.6,2.6]){const x=Math.floor(q.x+q.nx*o),z=Math.floor(q.z+q.nz*o),k=x+z*W;if(!rail.has(k))rail.set(k,[x,z,hh])}});
@@ -406,8 +411,8 @@ function pave(pts,closed){
   for(const[k,[x,z,hh,ctr,i]]of lane){if(x<1||z<1||x>=W-1||z>=D-1||inPark(x,z)||builtCol(x,z))continue;ROADC.add(k);
     if(wet(x,z)){const dy=Math.max(hh-1,SEA);clearObjs(x,z,dy-1,dy+5);V[idx(x,dy,z)]=PLANK;for(let y=SEA;y<dy;y++)if(V[idx(x,y,z)]===AIR&&!ctr)V[idx(x,y,z)]=AIR;for(let y=dy+1;y<dy+5&&y<H;y++)V[idx(x,y,z)]=AIR;
       if(ctr&&i%8===0)for(let y=topY(x,z);y<dy;y++)V[idx(x,y,z)]=COBBLE}
-    else{const top=topY(x,z);clearObjs(x,z,Math.min(top,hh)-2,Math.max(top,hh)+5);for(let y=top;y<hh-1;y++)V[idx(x,y,z)]=DIRT;
-      V[idx(x,hh-1,z)]=ctr?ROADL:ROAD;for(let y=hh;y<Math.min(H,Math.max(top,hh)+4);y++)V[idx(x,y,z)]=AIR}}
+    else{const top=topY(x,z),tun=top>hh+4;clearObjs(x,z,Math.min(top,hh)-2,tun?hh+5:top+5);for(let y=Math.min(top,hh-1);y<hh-1;y++)V[idx(x,y,z)]=DIRT;
+      V[idx(x,hh-1,z)]=ctr?ROADL:ROAD;for(let y=hh;y<Math.min(H,tun?hh+4:top+1);y++)V[idx(x,y,z)]=AIR}}
   for(const[k,v]of rail)if(!RAILS.has(k))RAILS.set(k,v);
 }
 function applyRails(){for(const[k,[x,z,hh]]of RAILS){const wet=(x,z)=>topY(x,z)<=SEA&&vget(x,SEA-1,z)===WATER;if(ROADC.has(k)||x<1||z<1||x>=W-1||z>=D-1||inPark(x,z)||!wet(x,z))continue;const dy=Math.max(hh-1,SEA);V[idx(x,dy,z)]=PLANK;V[idx(x,dy+1,z)]=COBBLE}
@@ -420,18 +425,24 @@ function genRoads(){
     pave([[A.x+.5+ux*ra,A.z+.5+uz*ra],[B.x+.5-ux*rb,B.z+.5-uz*rb]],false)}
   applyRails();BUILT=null}
 function inPark(x,z){return PARK&&x>=PARK.x0&&x<=PARK.x1&&z>=PARK.z0&&z<=PARK.z1}
-function makeParkMeshes(){parkMeshes.forEach(m=>scene.remove(m));parkMeshes=[];if(!PARK)return;
-  for(const R of PARK.rides){const tube=new THREE.Mesh(new THREE.TubeGeometry(R.curve,160,.62,12,false),new THREE.MeshLambertMaterial({color:R.col,transparent:true,opacity:.58,side:THREE.DoubleSide,depthWrite:false}));tube.renderOrder=3;scene.add(tube);parkMeshes.push(tube);
+let parkJets=[],boia=null;
+function parkAnim(t){for(const[j,ph]of parkJets){const s=.55+.45*Math.abs(Math.sin(t*1.6+ph));j.scale.set(1,s,1);j.position.y=PARK.hp-.9+1.6*s}
+  if(boia){boia.visible=!!(ride&&ride.R.noTube);if(boia.visible)boia.position.set(P.x,P.y+.32,P.z)}}
+function makeParkMeshes(){parkMeshes.forEach(m=>scene.remove(m));parkMeshes=[];parkJets=[];boia=null;if(!PARK)return;
+  const jm=new THREE.MeshLambertMaterial({color:0xbfe8ff,transparent:true,opacity:.55,depthWrite:false});
+  (PARK.jets||[]).forEach(([x,z],k)=>{const j=new THREE.Mesh(new THREE.CylinderGeometry(.08,.22,3.2,8),jm);j.position.set(x+.5,PARK.hp,z+.5);scene.add(j);parkMeshes.push(j);parkJets.push([j,k*1.3])});
+  boia=new THREE.Mesh(new THREE.TorusGeometry(.55,.2,8,18),L({color:0xff6b9a}));boia.rotation.x=Math.PI/2;boia.visible=false;scene.add(boia);parkMeshes.push(boia);
+  for(const R of PARK.rides){if(R.noTube)continue;if(R.cable){const c=new THREE.Mesh(new THREE.TubeGeometry(R.curve,60,.05,5,false),L({color:0x2b2b2b}));scene.add(c);parkMeshes.push(c);continue}const tube=new THREE.Mesh(new THREE.TubeGeometry(R.curve,160,.62,12,false),new THREE.MeshLambertMaterial({color:R.col,transparent:true,opacity:.58,side:THREE.DoubleSide,depthWrite:false}));tube.renderOrder=3;scene.add(tube);parkMeshes.push(tube);
     const pm=L({color:0xf4f4f4});for(let k=1;k<10;k++){const p=R.curve.getPointAt(k/10),hgt=p.y-.6-PARK.hp;if(hgt<.6)continue;const c=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,hgt,6),pm);c.position.set(p.x,PARK.hp+hgt/2,p.z);c.castShadow=true;scene.add(c);parkMeshes.push(c)}}}
 const hasTicket=()=>P&&P.ticket&&Date.now()<P.ticket;
 function nearRide(){if(!PARK)return null;for(const R of PARK.rides){const x=ix(R.base)+.5,y=iy(R.base),z=iz(R.base)+.5;if(Math.hypot(P.x-x,P.z-z)<1.6&&Math.abs(P.y-y)<1.2)return R}return null}
 let ride=null,rideSfx=0;
-function startRide(R){if(!hasTicket()){toast('Precisa da pulseira do parque 🎟️');return}if(ride)return;ride={R,t:0};P.vy=0;sfx('jump');toast('Weee! 🛝 '+R.nm)}
-function updateRide(dt){const R=ride.R;ride.t+=dt/R.dur;const u=Math.min(1,Math.pow(ride.t,1.18));
-  const p=R.curve.getPointAt(u),tg=R.curve.getTangentAt(u);P.x=p.x;P.z=p.z;P.y=p.y-.55;P.vy=0;P.so=0;
+function startRide(R){if(!hasTicket()){toast('Precisa da pulseira do parque 🎟️');return}if(ride)return;ride={R,t:0};P.vy=0;sfx('jump');toast(R.start||'Weee! 🛝 '+R.nm)}
+function updateRide(dt){const R=ride.R;ride.t+=dt/R.dur;const u=Math.min(1,Math.pow(Math.min(1,ride.t),R.ease));
+  const p=R.curve.getPointAt(u),tg=R.curve.getTangentAt(u);P.x=p.x;P.z=p.z;P.y=p.y-R.yo;P.vy=0;P.so=0;
   yaw=Math.atan2(-tg.x,-tg.z);pitch+=(Math.max(-.6,Math.min(.2,Math.asin(Math.max(-1,Math.min(1,tg.y)))*.8))-pitch)*.15;P.a=Math.atan2(tg.x,tg.z);
-  rideSfx-=dt;if(rideSfx<=0){rideSfx=.28;sfx('swing')}
-  if(ride.t>=1){ride=null;P.vy=-4;sfx('splash');burst(P.x,P.y+1,P.z,0x9fd8ff,24);toast('Splash! 💦')}}
+  rideSfx-=dt;if(rideSfx<=0){rideSfx=R.ease===1?1.2:.28;sfx(R.noTube?'splash':'swing')}
+  if(ride.t>=1){ride=null;P.vy=-4;if(R.cable){sfx('jump');toast(R.end)}else{sfx('splash');burst(P.x,P.y+1,P.z,0x9fd8ff,24);toast(R.noTube?'Que passeio gostoso! 🛟':'Splash! 💦')}}}
 function gatePanel(){const ok=hasTicket(),min=ok?Math.ceil((P.ticket-Date.now())/60000):0;
   showPanel(`<h2>🎟️ Parque Aquático MaGi</h2><p style="margin:0">Piscina funda, piscina das crianças, toboágua Espiral, toboágua Kamikaze, trampolins e lanchonete.</p>
   <div class="row"><div>Pulseira de 15 minutos<small>${ok?'A sua vale por mais '+min+' min':'Você tem 🪙 '+inv.coins}</small></div><button data-tk ${!ok&&inv.coins>=PARK.price?'':'disabled'}>${ok?'Já tem ✓':PARK.price+' 🪙'}</button></div>
@@ -820,7 +831,7 @@ function newVeh(k,x,y,z,a,c){const S=VSPEC[k];const v={k,x,y,z,a,c,sp:0,vy:0,onG
 function clearVehicles(){vehicles.forEach(v=>scene.remove(v.m.g));vehicles=[]}
 function seatPos(x,y,z,a,k,s){const o=VSPEC[k].seats[s]||VSPEC[k].seats[0],c=Math.cos(a),sn=Math.sin(a);return[x+c*o[0]+sn*o[2],y+o[1],z-sn*o[0]+c*o[2]]}
 function placeVeh(k){if(inv[k]<=0)return;const fx=Math.sin(yaw+Math.PI),fz=Math.cos(yaw+Math.PI);
-  for(const d of[2.4,3.2,1.8]){const x=P.x+fx*d,z=P.z+fz*d,y=Math.max(topY(Math.floor(x),Math.floor(z)),1),t={r:VSPEC[k].r,h:VSPEC[k].h};
+  for(const d of[2.4,3.2,1.8]){const x=P.x+fx*d,z=P.z+fz*d,y=(()=>{const cx=Math.floor(x),cz=Math.floor(z);for(let yy=Math.floor(P.y)+2;yy>=Math.floor(P.y)-2;yy--){const b=vget(cx,yy-1,cz);if(b&&b!==WATER&&!vget(cx,yy,cz)&&!vget(cx,yy+1,cz))return yy}return Math.max(topY(cx,cz),1)})(),t={r:VSPEC[k].r,h:VSPEC[k].h};
     if(!vget(Math.floor(x),y-1,Math.floor(z))||vget(Math.floor(x),y-1,Math.floor(z))===WATER||Math.abs(y-P.y)>2||!fits(t,x,y,z))continue;
     inv[k]--;newVeh(k,x,y,z,yaw+Math.PI,(Math.random()*VCOLS.length)|0);sfx('place');toast(ITEMS[k].i+' Pronto! Toque nele para subir');lastHud='';return}
   toast('Precisa de um lugar plano e livre na sua frente')}
@@ -1056,6 +1067,7 @@ function update(dt){
     else{const sp=(tools.boots?5.2:3.8)*dt*(wet?.55:1);const bl=moveEnt(P,vx*sp,vz*sp,!wet);if(bl&&wet){const nx=P.x+vx*.12,nz=P.z+vz*.12;for(const up of[1,2,3]){const ty=Math.floor(P.y)+up;if(ty-P.y<=2.9&&fits(P,nx,ty,nz)&&!fits(P,nx,ty-1,nz)){P.so=P.y-ty;P.y=ty;P.x=nx;P.z=nz;P.vy=0;break}}}
       const ta=Math.atan2(vx,vz);let da=ta-P.a;da=Math.atan2(Math.sin(da),Math.cos(da));P.a+=da*Math.min(1,dt*14)}
     P.walk+=dt*11*Math.min(1,l)}
+  if(PARK)parkAnim(performance.now()/1000);
   if(ride){updateRide(dt);jumpQ=false}
   else if(P.veh){driveUpdate(dt,dmx,dmy);if(jumpQ)exitVeh();jumpQ=false;walking=Math.abs(P.veh?P.veh.sp:0)>.3}
   else if(P.pass){passUpdate();if(jumpQ)exitVeh();jumpQ=false}
