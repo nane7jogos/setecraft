@@ -135,6 +135,14 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
       <div style="display:flex;gap:8px;margin-top:6px"><input class="fld" id="rc" maxlength="20" value="familia" aria-label="Código da sala"><button class="big" id="bOn" style="width:auto">Entrar</button></div>
       <small id="onMsg" style="display:block;margin-top:4px"></small>
     </div>
+    <div class="online" id="bkBox">
+      <b>💾 Guardar o progresso</b>
+      <small style="display:block">Anote o seu código. Se trocar de celular ou apagar o jogo, digite o código para recuperar tudo.</small>
+      <div style="font-size:22px;font-weight:900;letter-spacing:2px;text-align:center;margin:6px 0" id="bkCode">----</div>
+      <small id="bkMsg" style="display:block;text-align:center"></small>
+      <div style="display:flex;gap:8px;margin-top:6px"><input class="fld" id="bkIn" maxlength="9" placeholder="Código para recuperar" aria-label="Código para recuperar"><button class="big" id="bkGet" style="width:auto">☁️ Recuperar</button></div>
+      <div style="display:flex;gap:8px;margin-top:6px"><button id="bkDown" style="flex:1">📥 Baixar cópia</button><button id="bkUp" style="flex:1">📤 Abrir cópia</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
+    </div>
     <p id="priv" hidden style="text-align:center;margin:10px 0 0;font-size:13px"><a href="privacidade.html" style="color:#8a5a2b">Política de privacidade</a></p>
     <div id="err">Não consegui carregar o 3D. Verifique a internet e recarregue a página.</div>
   </div>
@@ -566,10 +574,20 @@ const VHP={[ROAD]:3,[ROADL]:3,[GRASS]:2,[DIRT]:2,[SAND]:1.5,[STONE]:5,[IRON]:7,[
 const nowS=()=>Math.floor(Date.now()/1000)-1767225600;
 let online=false,roomCode='',sala=null,edDirty=true,presT=0,peersAv={},onCount=1;
 function mark(i){editLog.set(i,Math.max((editLog.get(i)||0)+1,nowS()));edDirty=true}
+/* ---------- cópia de segurança (nuvem e arquivo) ---------- */
+const BKA='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+function bkCode(){let c='';try{c=localStorage.getItem('setecraftBk')||''}catch(e){}if(!/^[A-Z2-9]{8}$/.test(c)){c='';for(let k=0;k<8;k++)c+=BKA[Math.random()*BKA.length|0];try{localStorage.setItem('setecraftBk',c)}catch(e){}}return c}
+const bkShow=c=>c.slice(0,4)+'-'+c.slice(4);
+function bkData(){const d={};try{for(let k=0;k<localStorage.length;k++){const n=localStorage.key(k);if(/^(setecraft3_|ilhaCfg$|setecraftId$|ilhaLenhador3d$)/.test(n))d[n]=localStorage.getItem(n)}}catch(e){}return d}
+function bkRestore(d){if(!d||typeof d!=='object')return false;let n=0;for(const k in d)if(/^(setecraft3_|ilhaCfg$|setecraftId$|ilhaLenhador3d$)/.test(k)&&typeof d[k]==='string'){try{localStorage.setItem(k,d[k]);n++}catch(e){}}return n>0}
+const BKDB=()=>(window.SETECRAFT_DB_URL||'https://quick-duel-b29fe-default-rtdb.firebaseio.com').replace(/\/$/,'')+'/rooms/salvo-'+bkCode().toLowerCase()+'/b.json';
+let bkLast=0,bkBusy=false;
+function cloudBk(force){try{if(!fora)return}catch(e){return}if(bkBusy||(!force&&Date.now()-bkLast<120000)||navigator.onLine===false)return;bkBusy=true;bkLast=Date.now();
+  fetch(BKDB(),{method:'PUT',body:JSON.stringify({t:Date.now(),d:bkData()})}).then(r=>{if(r.ok)try{localStorage.setItem('setecraftBkT',''+Date.now())}catch(e){}}).catch(()=>{}).finally(()=>{bkBusy=false})}
 const saveKey=()=>online?'setecraft3_on_'+roomCode:'setecraft3_solo';
 function oldSave(){try{const s=JSON.parse(localStorage.getItem('ilhaLenhador3d'));return s&&s.hm&&s.hm.length===4096?s:null}catch(e){return null}}
 function save(){if(!V)return;try{const ed=[];for(const[i,s]of editLog)ed.push([i,V[i],objs.get(i)||0,s]);
-  localStorage.setItem(saveKey(),JSON.stringify({v:4,seed,imp:imported,ed,P:{x:P.x,y:P.y,z:P.z,hp:P.hp,food:P.food,ticket:P.ticket||0},inv,tools,time,dayN,spawn,boats:boats.map(b=>[b.x,b.z,b.a]),veh:vehicles.map(v=>[VK.indexOf(v.k),+v.x.toFixed(2),+v.y.toFixed(2),+v.z.toFixed(2),+v.a.toFixed(2),v.c])}))}catch(e){}}
+  localStorage.setItem(saveKey(),JSON.stringify({v:4,seed,imp:imported,ed,P:{x:P.x,y:P.y,z:P.z,hp:P.hp,food:P.food,ticket:P.ticket||0},inv,tools,time,dayN,spawn,boats:boats.map(b=>[b.x,b.z,b.a]),veh:vehicles.map(v=>[VK.indexOf(v.k),+v.x.toFixed(2),+v.y.toFixed(2),+v.z.toFixed(2),+v.a.toFixed(2),v.c])}))}catch(e){}cloudBk()}
 function applyEdit(i,v,o){if(!(i>=0&&i<N))return;if(V[i]!==v){V[i]=v;hpm.delete(i);dirtyAt(i)}if((objs.get(i)||0)!==o)setObject(i,o,true)}
 function load(){try{const s=JSON.parse(localStorage.getItem(saveKey()));if(!s||(s.v!==3&&s.v!==4))return false;const conv=i=>s.v===4?i:idx(i%OW,i/(OW*OW)|0,(i/OW|0)%OW);
   genWorld(s.seed);if(s.imp){const o=oldSave();if(o)importOld(o)}genRoads();
@@ -1337,7 +1355,7 @@ function readWho(){cfg.name=($('nm').value||'').trim().slice(0,14);applyCfg()}
 $('nm').value=cfg.name||'';
 $('cols').innerHTML=COLORS.map((c,k)=>`<button data-c="${k}" aria-label="Cor ${k+1}" style="background:#${c.toString(16).padStart(6,'0')}" class="${k===(cfg.color|0)?'sel':''}"></button>`).join('');
 $('cols').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;cfg.color=+b.dataset.c;applyCfg();[...$('cols').children].forEach((x,k)=>x.classList.toggle('sel',k===cfg.color));if(hero){scene.remove(hero.g);hero=makeChar(COLORS[cfg.color],0xf1c27d,0x34495e,0x2b1a0c,0x6b3d12);hero.g.visible=cfg.view===3}});
-$('bPlay').onclick=()=>{goFull();begin(false)};$('bNew').onclick=()=>{const b=$('bNew');if(!b.dataset.ok&&(has||oldSave())){b.dataset.ok=1;b.textContent='Apagar o mundo atual? Toque de novo';return}goFull();begin(true)};
+$('bPlay').onclick=()=>{goFull();begin(false)};$('bNew').onclick=()=>{const b=$('bNew');if(!b.dataset.ok&&(has||oldSave())){b.dataset.ok=1;b.textContent='Apagar o mundo atual? Toque de novo';return}try{const o=localStorage.getItem('setecraft3_solo');if(o)localStorage.setItem('setecraft3_antigo',o)}catch(e){}goFull();begin(true)};
 $('bOn').onclick=async()=>{audioInit();const code=($('rc').value||'').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'').slice(0,20);if(!code){$('onMsg').textContent='Digite um código de sala.';return}
   if(!($('nm').value||'').trim()){$('onMsg').textContent='Digite seu nome primeiro 🙂';$('nm').focus();return}
   goFull();$('bOn').disabled=true;const ok=await goOnlineAny(code);$('bOn').disabled=false;if(ok){begin(false);toast('🌐 Você está na sala "'+code+'"')}};
@@ -1346,7 +1364,18 @@ if(has||oldSave())$('bPlay').textContent='▶ Continuar';
 if(location.hash==='#teste')window.__sc={get P(){return P},get V(){return V},get objs(){return objs},get zombies(){return zombies},get animals(){return animals},get inv(){return inv},dda,hitObject,dig,update,newZombie,isWet,topY,idx,ISL,aim,doAction,get hitMap(){return hitMap},setSel(k){sel=k},setLook(a,b){yaw=a;pitch=b},get vehicles(){return vehicles},placeVeh,enterVeh,exitVeh,cam:()=>({p:{...camera.position},d:{...centerDir()}}),get running(){return running},get cool(){return cool},get tools(){return tools},get PARK(){return PARK},startRide,get ride(){return ride},hasTicket,gatePanel,placeAt,dig};
 hero=makeChar(COLORS[(cfg.color|0)%COLORS.length],0xf1c27d,0x34495e,0x2b1a0c,0x6b3d12);hero.g.visible=false;P=newPlayer(80,20,80);setView(cfg.view===3?3:1);requestAnimationFrame(frame);
 const fora=!(window.claude&&claude.use)&&location.protocol==='https:'&&!/claude/.test(location.hostname);
-if(fora){$('priv').hidden=false;if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}
+if(fora){$('priv').hidden=false;if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
+$('bkCode').textContent=bkShow(bkCode());
+(()=>{let t=0;try{t=+localStorage.getItem('setecraftBkT')||0}catch(e){}$('bkMsg').textContent=!fora?'Aqui no Claude o jogo fica salvo neste aparelho. Use 📥 para guardar uma cópia.':t?'☁️ Última cópia na nuvem: '+new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'☁️ A cópia na nuvem é feita sozinha enquanto você joga.'})();
+if(!fora){$('bkIn').parentElement.hidden=true}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&V){save();cloudBk(true)}});
+$('bkGet').onclick=async()=>{const c=($('bkIn').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==8){$('bkMsg').textContent='O código tem 8 letras e números.';return}
+  $('bkMsg').textContent='Procurando...';try{const r=await fetch((window.SETECRAFT_DB_URL||'https://quick-duel-b29fe-default-rtdb.firebaseio.com').replace(/\/$/,'')+'/rooms/salvo-'+c.toLowerCase()+'/b.json');const j=r.ok?await r.json():null;
+    if(!j||!bkRestore(j.d)){$('bkMsg').textContent='Não achei nada com esse código. Confira as letras.';return}
+    try{localStorage.setItem('setecraftBk',c)}catch(e){}$('bkMsg').textContent='Pronto! Progresso recuperado ✅';setTimeout(()=>location.reload(),900)}catch(e){$('bkMsg').textContent='Sem internet agora. Tente de novo.'}};
+$('bkDown').onclick=()=>{if(V)save();const b=new Blob([JSON.stringify({jogo:'SeteCraft',t:Date.now(),code:bkCode(),d:bkData()})],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='SeteCraft-'+bkShow(bkCode())+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);$('bkMsg').textContent='Cópia baixada 📥 (fica em Downloads)'};
+$('bkUp').onclick=()=>$('bkFile').click();
+$('bkFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const j=JSON.parse(rd.result);if(j.jogo!=='SeteCraft'||!bkRestore(j.d))throw 0;if(j.code)try{localStorage.setItem('setecraftBk',j.code)}catch(e){}$('bkMsg').textContent='Pronto! Progresso recuperado ✅';setTimeout(()=>location.reload(),900)}catch(er){$('bkMsg').textContent='Esse arquivo não é uma cópia do SeteCraft.'}};rd.readAsText(f)};
 }
 
 </script>
