@@ -1367,7 +1367,7 @@ const fora=!(window.claude&&claude.use)&&location.protocol==='https:'&&!/claude/
 if(fora){$('priv').hidden=false;if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
 $('bkCode').textContent=bkShow(bkCode());
 (()=>{let t=0;try{t=+localStorage.getItem('setecraftBkT')||0}catch(e){}$('bkMsg').textContent=!fora?'Aqui no Claude o jogo fica salvo neste aparelho. Use 📥 para guardar uma cópia.':t?'☁️ Última cópia na nuvem: '+new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'☁️ A cópia na nuvem é feita sozinha enquanto você joga.'})();
-if(!fora){$('bkIn').parentElement.hidden=true}
+if(!fora){$('bkBox').hidden=true}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&V){save();cloudBk(true)}});
 $('bkGet').onclick=async()=>{const c=($('bkIn').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==8){$('bkMsg').textContent='O código tem 8 letras e números.';return}
   $('bkMsg').textContent='Procurando...';try{const r=await fetch((window.SETECRAFT_DB_URL||'https://quick-duel-b29fe-default-rtdb.firebaseio.com').replace(/\/$/,'')+'/rooms/salvo-'+c.toLowerCase()+'/b.json');const j=r.ok?await r.json():null;
