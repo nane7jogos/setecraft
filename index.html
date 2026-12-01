@@ -139,6 +139,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
     <div style="display:grid;gap:8px;margin-top:12px">
       <button class="big" id="bPlay">▶ Jogar sozinha</button>
       <button id="bNew">🌍 Novo mundo</button>
+      <button id="bInst" hidden style="background:#2b7cc4;color:#fff">📲 Instalar o SeteCraft como app</button>
     </div>
     <div class="online">
       <b>🌐 Jogar online com a família</b>
@@ -1376,6 +1377,11 @@ if(location.hash==='#teste')window.__sc={get P(){return P},get V(){return V},get
 hero=makeChar(COLORS[(cfg.color|0)%COLORS.length],0xf1c27d,0x34495e,0x2b1a0c,0x6b3d12);hero.g.visible=false;P=newPlayer(80,20,80);setView(cfg.view===3?3:1);requestAnimationFrame(frame);
 const fora=!(window.claude&&claude.use)&&location.protocol==='https:'&&!/claude/.test(location.hostname);
 if(fora){$('priv').hidden=false;if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
+/* botão de instalar como app de verdade (só aparece quando o Chrome deixa instalar) */
+let instEv=null;const isApp=()=>matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;if(fora&&!isApp())$('bInst').hidden=false});
+window.addEventListener('appinstalled',()=>{$('bInst').hidden=true;instEv=null;toast('📲 SeteCraft instalado! Abra pelo ícone novo.')});
+$('bInst').onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;$('bInst').hidden=true};
 $('bkCode').textContent=bkShow(bkCode());
 (()=>{let t=0;try{t=+localStorage.getItem('setecraftBkT')||0}catch(e){}$('bkMsg').textContent=!fora?'Aqui no Claude o jogo fica salvo neste aparelho. Use 📥 para guardar uma cópia.':t?'☁️ Última cópia na nuvem: '+new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'☁️ A cópia na nuvem é feita sozinha enquanto você joga.'})();
 if(!fora){$('bkBox').hidden=true}
