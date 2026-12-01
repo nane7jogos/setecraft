@@ -52,6 +52,7 @@ input[type=range]{width:100%;height:32px;accent-color:#c47a1a}
 button{font:800 14px Nunito,sans-serif;color:var(--ink);background:var(--panel);border:2px solid var(--wood);border-radius:12px;min-height:44px;padding:6px 12px;box-shadow:0 3px 0 var(--wood);cursor:pointer;touch-action:manipulation}
 button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--wood)}
 button:disabled{opacity:.45}
+#bInst[hidden]{display:none!important}
 button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #jmp{position:fixed;right:calc(max(24px,env(safe-area-inset-right)) + 104px*var(--sa));bottom:max(24px,env(safe-area-inset-bottom));width:calc(70px*var(--sp));height:calc(70px*var(--sp));border-radius:50%;font-size:calc(30px*var(--sp));padding:0;background:#bfe6ff;border-color:#2e6fa8;box-shadow:0 5px 0 #2e6fa8}
 .vbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(10px,env(safe-area-inset-bottom)) + 62px*var(--sh));display:none;gap:8px}.vbar button{min-height:calc(42px*var(--st));font-size:calc(15px*var(--st))}
@@ -147,6 +148,10 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
       <small style="display:block">Todas entram com o mesmo código de sala e jogam no mesmo mundo.</small>
       <div style="display:flex;gap:8px;margin-top:6px"><input class="fld" id="rc" maxlength="20" value="familia" aria-label="Código da sala"><button class="big" id="bOn" style="width:auto">Entrar</button></div>
       <small id="onMsg" style="display:block;margin-top:4px"></small>
+    </div>
+    <div class="online" id="instBox">
+      <b>📲 Instalar como app</b>
+      <small id="cMode" style="display:block">Verificando…</small>
     </div>
     <div class="online" id="bkBox">
       <b>💾 Guardar o progresso</b>
@@ -1383,6 +1388,9 @@ let instEv=null;const isApp=()=>matchMedia('(display-mode: fullscreen)').matches
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;if(fora&&!isApp())$('bInst').hidden=false});
 window.addEventListener('appinstalled',()=>{$('bInst').hidden=true;instEv=null;toast('📲 SeteCraft instalado! Abra pelo ícone novo.')});
 $('bInst').onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;$('bInst').hidden=true};
+function modeTxt(){const t=$('cMode');if(!t)return;const m=['fullscreen','standalone','minimal-ui','browser'].find(x=>matchMedia('(display-mode: '+x+')').matches)||'browser';
+  t.textContent=isApp()?'Aberto como app instalado ('+(m==='fullscreen'?'tela cheia':m)+').':'Aberto no navegador. Para virar app: use o botão azul "Instalar o SeteCraft como app" (se aparecer) ou o menu ⋮ do Chrome > Instalar app. Não use "Criar atalho".'}
+modeTxt();window.addEventListener('beforeinstallprompt',modeTxt);window.addEventListener('appinstalled',()=>{const t=$('cMode');if(t)t.textContent='Instalado! Feche esta aba e abra pelo ícone novo (lista de apps).'});
 $('bkCode').textContent=bkShow(bkCode());
 (()=>{let t=0;try{t=+localStorage.getItem('setecraftBkT')||0}catch(e){}$('bkMsg').textContent=!fora?'Aqui no Claude o jogo fica salvo neste aparelho. Use 📥 para guardar uma cópia.':t?'☁️ Última cópia na nuvem: '+new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'☁️ A cópia na nuvem é feita sozinha enquanto você joga.'})();
 if(!fora){$('bkBox').hidden=true}
