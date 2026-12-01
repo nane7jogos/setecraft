@@ -33,3 +33,5 @@ mesmo armazenamento no celular. Para um jogo nunca atrapalhar o outro:
    do site, então `"./"` vira `https://nane7jogos.github.io/` em TODOS os jogos e o Chrome
    confunde os apps (abre o SeteCraft com o tema do Parkour, por exemplo). Use o caminho do
    jogo, como `"/setecraft/"`.
+
+8. **Para criar jogo novo ou resolver problema de instalação, ler o `NOVO-JOGO.md` do repositório do site: https://github.com/nane7jogos/nane7jogos.github.io/blob/main/NOVO-JOGO.md**
