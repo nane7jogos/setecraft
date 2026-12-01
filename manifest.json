@@ -1,5 +1,5 @@
 {
-  "id": "./?app=setecraft",
+  "id": "./",
   "name": "SeteCraft",
   "short_name": "SeteCraft",
   "description": "Ilhas de blocos para explorar, construir e sobreviver. Jogue sozinha ou online com a família.",
@@ -9,7 +9,7 @@
   "display": "fullscreen",
   "orientation": "landscape",
   "background_color": "#1d3b2a",
-  "theme_color": "#2b7cc4",
+  "theme_color": "#1d3b2a",
   "categories": [
     "games"
   ],
