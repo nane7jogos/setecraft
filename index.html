@@ -25,6 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
+[hidden]{display:none!important}
 /* VOICE: alegre, aventureiro, acolhedor
    IDEA: uma ilha de blocos viva, com dia e noite
    PICTURE: o mundo 3D ocupa a tela inteira
@@ -150,8 +151,9 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
       <small id="onMsg" style="display:block;margin-top:4px"></small>
     </div>
     <div class="online" id="instBox">
-      <b>📲 Instalar como app</b>
+      <b>📲 Modo de abertura</b>
       <small id="cMode" style="display:block">Verificando…</small>
+      <button id="cInst" hidden style="background:#2b7cc4;color:#fff;margin-top:6px">📲 Instalar como app</button>
     </div>
     <div class="online" id="bkBox">
       <b>💾 Guardar o progresso</b>
@@ -1384,13 +1386,16 @@ hero=makeChar(COLORS[(cfg.color|0)%COLORS.length],0xf1c27d,0x34495e,0x2b1a0c,0x6
 const fora=!(window.claude&&claude.use)&&location.protocol==='https:'&&!/claude/.test(location.hostname);
 if(fora){$('priv').hidden=false;if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
 /* botão de instalar como app de verdade (só aparece quando o Chrome deixa instalar) */
-let instEv=null;const isApp=()=>matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+let instEv=null;const isApp=()=>!document.fullscreenElement&&(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true);
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;if(fora&&!isApp())$('bInst').hidden=false});
 window.addEventListener('appinstalled',()=>{$('bInst').hidden=true;instEv=null;toast('📲 SeteCraft instalado! Abra pelo ícone novo.')});
-$('bInst').onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;$('bInst').hidden=true};
+$('bInst').onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;$('bInst').hidden=true;modeTxt()};
 function modeTxt(){const t=$('cMode');if(!t)return;const m=['fullscreen','standalone','minimal-ui','browser'].find(x=>matchMedia('(display-mode: '+x+')').matches)||'browser';
-  t.textContent=isApp()?'Aberto como app instalado ('+(m==='fullscreen'?'tela cheia':m)+').':'Aberto no navegador. Para virar app: use o botão azul "Instalar o SeteCraft como app" (se aparecer) ou o menu ⋮ do Chrome > Instalar app. Não use "Criar atalho".'}
-modeTxt();window.addEventListener('beforeinstallprompt',modeTxt);window.addEventListener('appinstalled',()=>{const t=$('cMode');if(t)t.textContent='Instalado! Feche esta aba e abra pelo ícone novo (lista de apps).'});
+  t.textContent=isApp()?'Aberto como app ('+(m==='fullscreen'?'tela cheia':m)+'). Para conferir: nos recentes deve aparecer o ícone do jogo, não o do Chrome.':(document.fullscreenElement?'Tela cheia ligada pelo botão do jogo: isso não é o app instalado. Para virar app: use o botão Instalar como app ou o menu ⋮ do Chrome > Instalar app. Não use "Criar atalho".':'Aberto no navegador. Para virar app: use o botão azul Instalar como app (se aparecer) ou o menu ⋮ do Chrome > Instalar app. Não use "Criar atalho".');
+  const b=$('cInst');if(b)b.hidden=!(instEv&&fora&&!isApp())}
+$('cInst').onclick=()=>$('bInst').onclick();
+document.addEventListener('fullscreenchange',modeTxt);
+modeTxt();window.addEventListener('beforeinstallprompt',modeTxt);window.addEventListener('appinstalled',()=>{$('cInst').hidden=true;const t=$('cMode');if(t)t.textContent='Instalado! Feche esta aba e abra pelo ícone novo (lista de apps).'});
 $('bkCode').textContent=bkShow(bkCode());
 (()=>{let t=0;try{t=+localStorage.getItem('setecraftBkT')||0}catch(e){}$('bkMsg').textContent=!fora?'Aqui no Claude o jogo fica salvo neste aparelho. Use 📥 para guardar uma cópia.':t?'☁️ Última cópia na nuvem: '+new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'☁️ A cópia na nuvem é feita sozinha enquanto você joga.'})();
 if(!fora){$('bkBox').hidden=true}
