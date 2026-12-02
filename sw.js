@@ -1,5 +1,5 @@
 // SeteCraft: guarda o jogo no aparelho para abrir rápido e funcionar sem internet (menos o online)
-const CACHE='setecraft-v20';
+const CACHE='setecraft-v21';
 const BASE=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png',
   'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(BASE)).catch(()=>{}));self.skipWaiting()});

@@ -1327,6 +1327,8 @@ function toggleFull(){const fe=document.fullscreenElement||document.webkitFullsc
   goFull();setTimeout(()=>{if(!(document.fullscreenElement||document.webkitFullscreenElement))toast('O app bloqueou a tela cheia. Abra o link no navegador do celular 🙂')},800)}
 $('bFull').onclick=toggleFull;
 $('vExit').onclick=()=>exitVeh();
+/* música já ao abrir (no app instalado o Chrome deixa); se não deixar, começa no primeiro toque */
+try{if(cfg.mus>0)audioInit()}catch(e){}addEventListener('pointerdown',()=>{try{audioInit()}catch(e){}},{capture:true,once:true});
 window.__n7save=bg=>{ if(V){ save(); try{cloudBk(true)}catch(e){} } if(!bg&&running){ running=false; keys={}; actHeld=false; try{endJoy()}catch(e){} window.__n7wasRun=true; } }; window.__n7resume=()=>{ if(window.__n7wasRun){ running=true; lastHud=''; } window.__n7wasRun=false; };
 
 $('vStow').onclick=()=>stowVeh();$('vHorn').onclick=()=>horn();
