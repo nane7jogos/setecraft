@@ -105,7 +105,6 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
     <button id="bEat" aria-label="Mochila" title="Mochila (F)">🎒</button>
     <button id="bMap" aria-label="Mapa" title="Mapa (M)">🗺️</button>
     <button id="bSet" aria-label="Configurações" title="Configurações">⚙️</button>
-    <button id="bSave" aria-label="Salvar e sair" title="Salvar e sair">💾</button>
   </div>
 </div>
 <div class="cross"></div>
@@ -1328,11 +1327,9 @@ function toggleFull(){const fe=document.fullscreenElement||document.webkitFullsc
   goFull();setTimeout(()=>{if(!(document.fullscreenElement||document.webkitFullscreenElement))toast('O app bloqueou a tela cheia. Abra o link no navegador do celular 🙂')},800)}
 $('bFull').onclick=toggleFull;
 $('vExit').onclick=()=>exitVeh();
-/* botão 💾: salva na hora (no celular e na nuvem) e pergunta se quer sair para o início */
-$('bSave').onclick=()=>{if(!V)return;save();try{cloudBk(true)}catch(e){}sfx&&sfx('pick');
-  showPanel('<h2>💾 Jogo salvo!</h2><p>Seu mundo, a mochila e as ferramentas estão guardados neste celular'+(fora?' e na nuvem':'')+'.</p>'+
-  '<button class="big" data-close>Continuar jogando</button><button class="big" style="margin-top:10px;background:#8a96ad" data-exit>🚪 Sair para o início</button>')};
-$('pbox').addEventListener('click',e=>{if(!e.target.closest('[data-exit]'))return;e.stopPropagation();save();try{cloudBk(true)}catch(_){}setTimeout(()=>location.reload(),300)},true);$('vStow').onclick=()=>stowVeh();$('vHorn').onclick=()=>horn();
+window.__n7save=bg=>{ if(V){ save(); try{cloudBk(true)}catch(e){} } if(!bg&&running){ running=false; keys={}; actHeld=false; try{endJoy()}catch(e){} window.__n7wasRun=true; } }; window.__n7resume=()=>{ if(window.__n7wasRun){ running=true; lastHud=''; } window.__n7wasRun=false; };
+
+$('vStow').onclick=()=>stowVeh();$('vHorn').onclick=()=>horn();
 const jb=$('jmp');jb.addEventListener('pointerdown',e=>{e.preventDefault();if(running)jump()});
 $('bView').onclick=()=>{setView(cfg.view===1?3:1);toast(cfg.view===1?'Primeira pessoa 👀':'Terceira pessoa 🎥')};
 $('bRot').onclick=()=>{document.querySelector('.rot').style.setProperty('display','none','important')};
@@ -1416,5 +1413,23 @@ $('bkFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new Fil
 }
 
 </script>
+<!-- Botão fixo 💾 Sair (igual em todos os jogos da Nane7jogos): salva e mostra como sair -->
+<style>
+#n7sair{position:fixed;left:max(6px,env(safe-area-inset-left));top:50%;transform:translateY(-50%);z-index:2147483000;width:46px;height:46px;border-radius:14px;border:2px solid #ffffff88;background:#000000a8;color:#fff;font-size:22px;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 3px 8px #0006;touch-action:manipulation}
+#n7ov{position:fixed;inset:0;z-index:2147483001;background:#0b1020e8;display:flex;align-items:center;justify-content:center;padding:18px;font-family:system-ui,sans-serif}
+#n7ov[hidden]{display:none!important}
+#n7ov .c{background:#fff;color:#1d2433;border-radius:22px;max-width:380px;width:100%;padding:22px 20px;text-align:center;box-shadow:0 12px 40px #0008}
+#n7ov h2{margin:0 0 8px;font-size:26px}#n7ov p{margin:6px 0;font-size:17px;line-height:1.4}
+#n7ov button{margin-top:14px;width:100%;min-height:52px;border:0;border-radius:16px;background:#2ec27e;color:#fff;font-size:19px;font-weight:700;cursor:pointer}
+</style>
+<button id="n7sair" aria-label="Salvar e sair" title="Salvar e sair">💾</button>
+<div id="n7ov" hidden><div class="c"><h2>💾 Jogo salvo!</h2><p>Seu progresso está guardado.</p>
+<p><b>Para sair:</b> aperte o botão de início do celular ⚪ ou deslize de baixo para cima.</p>
+<button id="n7volta">▶ Voltar ao jogo</button></div></div>
+<script>(function(){var b=document.getElementById('n7sair'),o=document.getElementById('n7ov');
+b.addEventListener('pointerdown',function(e){e.stopPropagation()});
+b.onclick=function(e){e.stopPropagation();try{window.__n7save&&window.__n7save()}catch(_){}o.hidden=false};
+document.getElementById('n7volta').onclick=function(){o.hidden=true;try{window.__n7resume&&window.__n7resume()}catch(_){}};
+document.addEventListener('visibilitychange',function(){if(document.hidden){try{window.__n7save&&window.__n7save(true)}catch(_){}}});})();</script>
 </body>
 </html>
