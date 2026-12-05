@@ -36,3 +36,5 @@ mesmo armazenamento no celular. Para um jogo nunca atrapalhar o outro:
    jogo, como `"/setecraft/"`.
 
 8. **Para criar jogo novo ou resolver problema de instalação, ler o `NOVO-JOGO.md` do repositório do site: https://github.com/nane7jogos/nane7jogos.github.io/blob/main/NOVO-JOGO.md**
+
+10. **Skills dos jogos:** ficam em `.claude/skills/` do repositório do site (https://github.com/nane7jogos/nane7jogos.github.io/tree/main/.claude/skills): `nane7jogos-jogos` (cuidar dos jogos) e `fabrica-de-jogos` (criar jogo novo). Ler antes de criar ou mudar um jogo.
