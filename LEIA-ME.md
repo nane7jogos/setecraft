@@ -36,3 +36,7 @@ Igual ao Quick Duel: no pwabuilder.com, cole https://nane7jogos.github.io/setecr
 ## Atualizar o jogo
 
 Envie o index.html novo pelo Add file → Upload files (substitui o antigo).
+
+## Versões
+
+- v23 (07/12/2026): manifesto com orientation "any" — o ícone que aparece nos apps recentes é o do próprio jogo, não o do Chrome (mesma correção do Racha Nitro).
