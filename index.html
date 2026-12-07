@@ -187,7 +187,7 @@ const ISL=[
   {n:'Ilha das Palmeiras',f:'Filial Palmeiras',x:90,z:92,r:10,b:'praia'},
   {n:'Ilha do Parque Aquático',f:'Filial Parque',x:186,z:186,r:30,b:'parque'}];
 const ISL0=ISL.slice(0,5);
-const DAY=150,NIGHT=80,CYC=DAY+NIGHT;
+const DAY=420,NIGHT=420,CYC=DAY+NIGHT;
 const idx=(x,y,z)=>x+W*(z+D*y);
 const cid=(x,y,z)=>x<0||z<0||y<0||x>=W||z>=D||y>=H?-1:x+W*(z+D*y);
 const ix=i=>i%W,iz=i=>(i/W|0)%D,iy=i=>i/(W*D)|0;

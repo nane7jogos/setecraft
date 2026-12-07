@@ -40,3 +40,4 @@ Envie o index.html novo pelo Add file → Upload files (substitui o antigo).
 ## Versões
 
 - v23 (07/12/2026): manifesto com orientation "any" — o ícone que aparece nos apps recentes é o do próprio jogo, não o do Chrome (mesma correção do Racha Nitro).
+- v24 (07/12/2026): tempo do jogo a pedido da Marilane — o dia dura 7 minutos e a noite dura 7 minutos (antes: dia 2min30s, noite 1min20s).
