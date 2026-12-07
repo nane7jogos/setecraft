@@ -103,6 +103,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
     <button id="bCraft" aria-label="Criar" title="Criar">🛠️</button>
     <button id="bShop" aria-label="Loja" title="Loja">🏪</button>
     <button id="bEat" aria-label="Mochila" title="Mochila (F)">🎒</button>
+    <button id="bFood" aria-label="Comer" title="Comer sem abrir a mochila (G)">🍖</button>
     <button id="bMap" aria-label="Mapa" title="Mapa (M)">🗺️</button>
     <button id="bSet" aria-label="Configurações" title="Configurações">⚙️</button>
   </div>
@@ -138,7 +139,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
     <label for="nm" style="font-weight:800">Seu nome</label>
     <input class="fld" id="nm" maxlength="14" placeholder="Ex.: Marilane">
     <div class="who" id="cols"></div>
-    <small><b>Celular deitado:</b> joystick no lado esquerdo, arraste o dedo no resto da tela para olhar, mire com a cruz e use o botão 🪓 (ou toque direto no bloco). ⚙️ ajusta o tamanho dos botões.<br><b>Subir:</b> você sobe um bloco por vez, como escada (botão ⤒ pula).<br><b>Computador:</b> WASD anda, Espaço pula, arraste o mouse para olhar, clique ou X age, 1–7 escolhe (toque 2× no bloco para trocar), V troca a câmera, C cria, L loja, F mochila, G come, M mapa.</small>
+    <small><b>Celular deitado:</b> joystick no lado esquerdo, arraste o dedo no resto da tela para olhar, mire com a cruz e use o botão 🪓 (ou toque direto no bloco). 🍖 come a melhor comida sem abrir a mochila. ⚙️ ajusta o tamanho dos botões.<br><b>Subir:</b> você sobe um bloco por vez, como escada (botão ⤒ pula).<br><b>Computador:</b> WASD anda, Espaço pula, arraste o mouse para olhar, clique ou X age, 1–7 escolhe (toque 2× no bloco para trocar), V troca a câmera, C cria, L loja, F mochila, G come, M mapa.</small>
     <div style="display:grid;gap:8px;margin-top:12px">
       <button class="big" id="bPlay">▶ Jogar sozinha</button>
       <button id="bNew">🌍 Novo mundo</button>
@@ -1335,7 +1336,7 @@ $('vStow').onclick=()=>stowVeh();$('vHorn').onclick=()=>horn();
 const jb=$('jmp');jb.addEventListener('pointerdown',e=>{e.preventDefault();if(running)jump()});
 $('bView').onclick=()=>{setView(cfg.view===1?3:1);toast(cfg.view===1?'Primeira pessoa 👀':'Terceira pessoa 🎥')};
 $('bRot').onclick=()=>{document.querySelector('.rot').style.setProperty('display','none','important')};
-$('bCraft').onclick=craftPanel;$('bShop').onclick=()=>{if(nearShop())shopPanel()};$('bEat').onclick=bagPanel;
+$('bCraft').onclick=craftPanel;$('bShop').onclick=()=>{if(nearShop())shopPanel()};$('bEat').onclick=bagPanel;$('bFood').onclick=()=>eat();
 const act=$('act');
 act.addEventListener('pointerdown',e=>{e.preventDefault();if(!running)return;actHeld=true;doAction()});
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>act.addEventListener(ev,()=>actHeld=false));
